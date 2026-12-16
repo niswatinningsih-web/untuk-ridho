@@ -896,10 +896,34 @@
         document.getElementById("letter-body").textContent = appData.letter;
 
         // Update link WhatsApp
-        const cleanWa = appData.waNumber.replace(/[^0-9]/g, "");
-        const encodedWaText = encodeURIComponent(appData.waMessage);
-        document.getElementById("whatsapp-link").href =
-          `https://wa.me/${cleanWa}?text=${encodedWaText}`;
+        const whatsappLink = document.getElementById("whatsapp-link");
+
+        whatsappLink.href = "#";
+
+        whatsappLink.onclick = function (e) {
+          e.preventDefault();
+
+          let cleanWa = String(appData.waNumber || "085821225877").replace(
+            /\D/g,
+            "",
+          );
+
+          // Ubah nomor 08 menjadi 62
+          if (cleanWa.startsWith("0")) {
+            cleanWa = "62" + cleanWa.substring(1);
+          }
+
+          // Pastikan nomor menggunakan kode negara Indonesia
+          if (cleanWa.startsWith("8")) {
+            cleanWa = "62" + cleanWa;
+          }
+
+          const encodedWaText = encodeURIComponent(appData.waMessage);
+
+          const whatsappUrl = `https://wa.me/${cleanWa}?text=${encodedWaText}`;
+
+          window.open(whatsappUrl, "_blank");
+        };
 
         // Render Roblox Scrapbook Polaroid Cards
         const robloxGrid = document.getElementById("roblox-gallery-grid");
