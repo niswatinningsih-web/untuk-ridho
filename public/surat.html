@@ -216,7 +216,7 @@
             class="text-[11px] text-taupe mt-4 flex items-center justify-center gap-1.5"
           >
             <i data-lucide="volume-2" class="w-3.5 h-3.5 text-softGold"></i>
-            <span>Disarankan menyalakan suara untuk alunan piano lembut</span>
+            <span>Disarankan menyalakan suara untuk musik latar</span>
           </p>
         </div>
       </div>
@@ -1021,99 +1021,33 @@
       }
 
       // -------------------------------------------------------------------
-      // 2. PEMUTAR MUSIK PIANO AMBIENT LEMBUT (WEB AUDIO API)
+      // 2. PEMUTAR LAGU RISK IT ALL - BRUNO MARS
       // -------------------------------------------------------------------
-      let audioCtx = null;
+      const backgroundMusic = new Audio("/audio/risk-it-all.mp3.mp3");
+      backgroundMusic.loop = true;
+      backgroundMusic.volume = 0.5;
+
       let isPlaying = false;
-      let pianoTimer = null;
-
-      // Progresi akor piano melankolis lembut (Fmaj7 - Em7 - Dm7 - Cmaj7) dalam Hz
-      const chordProgression = [
-        [174.61, 220.0, 261.63, 329.63], // Fmaj7
-        [164.81, 196.0, 246.94, 293.66], // Em7
-        [146.83, 174.61, 220.0, 261.63], // Dm7
-        [130.81, 196.0, 246.94, 329.63], // Cmaj7
-      ];
-      let chordIdx = 0;
-      let noteIdx = 0;
-
-      function playPianoNote(freq) {
-        if (!audioCtx || !isPlaying) return;
-        const now = audioCtx.currentTime;
-
-        const osc = audioCtx.createOscillator();
-        const oscHarmonic = audioCtx.createOscillator();
-        const gainNode = audioCtx.createGain();
-        const filter = audioCtx.createBiquadFilter();
-
-        // Karakter suara hangat seperti felt piano
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-
-        oscHarmonic.type = "triangle";
-        oscHarmonic.frequency.setValueAtTime(freq * 2, now);
-
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(750, now);
-
-        // Envelope lembut (soft attack & long warm release)
-        gainNode.gain.setValueAtTime(0.0001, now);
-        gainNode.gain.exponentialRampToValueAtTime(0.045, now + 0.18);
-        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
-
-        const harmonicGain = audioCtx.createGain();
-        harmonicGain.gain.setValueAtTime(0.008, now);
-
-        osc.connect(filter);
-        oscHarmonic.connect(harmonicGain);
-        harmonicGain.connect(filter);
-        filter.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-
-        osc.start(now);
-        oscHarmonic.start(now);
-        osc.stop(now + 4.0);
-        oscHarmonic.stop(now + 4.0);
-      }
-
-      function startAmbientPiano() {
-        if (!audioCtx) {
-          const AudioContextClass =
-            window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AudioContextClass();
+      async function startAmbientPiano() {
+        try {
+          await backgroundMusic.play();
+          isPlaying = true;
+          updateAudioUI();
+        } catch (error) {
+          console.error("Musik gagal diputar:", error);
         }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-        if (isPlaying) return;
-
-        isPlaying = true;
-        updateAudioUI();
-
-        // Mainkan arpeggio piano perlahan setiap 1.1 detik
-        pianoTimer = setInterval(() => {
-          if (!isPlaying) return;
-          const currentChord = chordProgression[chordIdx];
-          const freq = currentChord[noteIdx];
-          playPianoNote(freq);
-
-          noteIdx++;
-          if (noteIdx >= currentChord.length) {
-            noteIdx = 0;
-            chordIdx = (chordIdx + 1) % chordProgression.length;
-          }
-        }, 1150);
       }
 
       function stopAmbientPiano() {
+        backgroundMusic.pause();
         isPlaying = false;
-        clearInterval(pianoTimer);
         updateAudioUI();
       }
 
       function updateAudioUI() {
         const onIcon = document.getElementById("audio-icon-on");
         const offIcon = document.getElementById("audio-icon-off");
+
         if (isPlaying) {
           onIcon.classList.remove("hidden");
           offIcon.classList.add("hidden");
@@ -1126,8 +1060,11 @@
       document
         .getElementById("audio-toggle-btn")
         .addEventListener("click", () => {
-          if (isPlaying) stopAmbientPiano();
-          else startAmbientPiano();
+          if (isPlaying) {
+            stopAmbientPiano();
+          } else {
+            startAmbientPiano();
+          }
         });
 
       // -------------------------------------------------------------------
@@ -1216,7 +1153,7 @@
       document
         .getElementById("open-letter-btn")
         .addEventListener("click", () => {
-          // Mulai musik piano lembut
+          // Mulai musik latar
           startAmbientPiano();
 
           const overlay = document.getElementById("intro-overlay");
